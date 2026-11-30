@@ -31,21 +31,25 @@
       <div class="mt-3">
         <video id="result-video" class="d-none" controls></video>
       </div>
+      <img id="result-plot" class="img-fluid mt-3 d-none" alt="Hoop position over time">
     </div>
   </div>
 
   {{ bootstrap.load_js() }}
 </body>
-</html>
 <script>
   document.querySelector("#video-form").addEventListener("submit", async function (e) {
     e.preventDefault();
     const form = e.target;
     const loading_spinner = document.getElementById("loading-spinner")
     const vid = document.getElementById("result-video");
+    const plot = document.getElementById("result-plot");
     loading_spinner.classList.remove("d-none")
-
+    const btn = document.getElementById("upload-btn")
     const result = document.getElementById("upload-result");
+    result.textContent = "";
+    btn.disabled = true;
+
     try {
       const res = await fetch(form.action, {
         method: "POST",
@@ -55,18 +59,30 @@
       if (!res.ok) {
         result.textContent = data.error || "The video could not be processed.";
         vid.classList.add("d-none");
+        plot.classList.add("d-none")
         return;
       }
 
-      result.textContent = `Detected ${data.num_frames_with_motion} frames with motion out of ${data.total_frames} total frames.`;
+      result.textContent = 
+      `Revolutions: ${data.num_revolutions != null ? data.num_revolutions : "-"}\n` +
+      `RPM: ${data.rpm != null ? Math.round(data.rpm) : "-"}\n` +
+      `average angle: ${data.avg_angle != null ? data.avg_angle : "-"}`;
+
       vid.classList.remove("d-none");
       vid.src = data.video_url;
       vid.load();
+
+      plot.src = data.plot_url
+      plot.classList.remove("d-none");
+
+      const revolutions = data.num_revolutions;
+      const rpm = data.rpm
     } catch (_error) {
       result.textContent = "The upload failed. Please try again.";
     } finally {
       loading_spinner.classList.add("d-none");
+      btn.disabled = false;
     }
   })
 </script>
-
+</html>

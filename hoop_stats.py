@@ -86,12 +86,18 @@ def estimate_num_orbit_frames(x, fps):
     return lo + int(np.argmax(ac[lo:hi + 1]))
 
 
-def compute_hoop_stats(frame_log, fps):
+def compute_hoop_stats(frame_log, fps, plot_filename=None):
     # Build dataframe from frame log
     df, num_orbit_frames = build_hoop_signals(frame_log, fps)
 
     if df is None:
-        return
+        return {
+            "num_revolutions": None,
+            "rpm": None,
+            "avg_angle": None,
+            "direction": "unknown",
+            "speed": None
+        }, "error"
 
     print(num_orbit_frames)
 
@@ -115,17 +121,22 @@ def compute_hoop_stats(frame_log, fps):
     # Store times that hoop made an orbit
     df.attrs["revolution_times"] = [i / fps for i in revolutions]
 
+    # Calculate avg angle
+    avg_angle = df["angle"].mean()
+
     # TODO add speed using hula hoop diameter
 
     # TODO: Remove plot call
-    plot_hoop_data(df, MIN_SWING_THRESHOLD)
+    if plot_filename:
+        plot_hoop_data(df, MIN_SWING_THRESHOLD, plot_filename)
 
     return {
         "num_revolutions": num_revolutions,
         "rpm": rpm,
+        "avg_angle": avg_angle if pd.notna(avg_angle) else None,
         "direction": "unknown",
         "speed": None
-    }
+    }, "success"
 
 def count_revolutions(offsets, threshold):
     cur_state = None

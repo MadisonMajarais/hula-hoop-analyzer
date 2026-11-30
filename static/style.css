@@ -23,3 +23,7 @@
     max-height: 80vh;
     max-width: 100%;
 }
+
+#upload-result {
+    white-space: pre-line;
+}
