@@ -2,5 +2,5 @@ flask
 opencv-python
 numpy
 pandas
-pillow
 bootstrap-flask
+matplotlib
